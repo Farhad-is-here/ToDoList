@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Task } from './entities/tasks.entity';
-import { User } from '../user/entities/user.entity';
+import { User, UserRole } from '../user/entities/user.entity';
 import { CreateTaskDto } from './dto/create-task.dto';
 import { Repository } from 'typeorm';
 import { UpdateTaskDto } from './dto/update-task.dto';
@@ -11,29 +11,44 @@ export class TasksService {
     constructor(
         @InjectRepository(Task) private taskRepo: Repository<Task>
 ){}
-    create(createTaskDto: CreateTaskDto){
+    create(createTaskDto: CreateTaskDto, user: User){
         const task = this.taskRepo.create(createTaskDto);
         return this.taskRepo.save(task)}
+        
+    
+    async findAll(user: User): Promise<Task[]> {
+  // Admin sees everything
+        if (user.role === UserRole.ADMIN) {
+            return this.taskRepo.find({
+                relations: {sender: true} });
+        }
+        
+        return this.taskRepo.find({
+            where: { sender: { id: user.id } },});
+        }
 
-    findAll(){
-        return this.taskRepo.find()
-    }
 
-    async findOne(id: string){
-        const task = await this.taskRepo.findBy({id})
+    async findOne(id: string, user: User){
+        const task = await this.taskRepo.findOne({
+            where: {id},
+            relations: {sender: true}
+        })
         if(!task){
             throw new NotFoundException(`Task with ID ${id} not found`)
         }
+        if (user.role !== UserRole.ADMIN && task.sender.id !== user.id) {
+    throw new NotFoundException(`Task with ID "${id}" not found`);
+  }
         return task
     }
 
-    async remove(id: string){
-        const task = await this.findOne(id)
+    async remove(id: string, user: User){
+        const task = await this.findOne(id, user)
         await this.taskRepo.remove(task)
 
     }
-    async update(id: string, updateTask: UpdateTaskDto){
-        const task = await this.findOne(id)
+    async update(id: string, updateTask: UpdateTaskDto, user: User){
+        const task = await this.findOne(id, user)
         Object.assign(task, updateTask)
         return this.taskRepo.save(task)
     }

@@ -1,6 +1,6 @@
-import { NestFactory } from '@nestjs/core';
+import { NestFactory, Reflector } from '@nestjs/core';
 import { AppModule } from './app.module';
-import { ValidationPipe } from '@nestjs/common';
+import { ClassSerializerInterceptor, ValidationPipe } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 
 async function bootstrap() {
@@ -12,12 +12,15 @@ async function bootstrap() {
       transform: true,
     }),
   )
+
+  app.useGlobalInterceptors(new ClassSerializerInterceptor(app.get(Reflector)));
   app.enableCors();
 
   //---- Swagger
   const config = new DocumentBuilder()
     .setTitle('Todo API')
     .setDescription("Todo List API")
+    .addBearerAuth()
     .build();
 
   const document = SwaggerModule.createDocument(app, config);

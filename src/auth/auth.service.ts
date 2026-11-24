@@ -20,18 +20,25 @@ export class AuthService {
 
         return {
             access_token: this.jwtService.sign(payload),
+            user,
         }
     }
 
     async signUp(singUpDto: SignUpDto){
         const { email, username, password } = singUpDto;
-        const existingUser = await this.userRepo.findOneBy({ email})
+        const existingUser = await this.userRepo.findOneBy({email})
         if(existingUser){
             throw new ConflictException("email already exists")
         }
+        const existingUsername = await this.userRepo.findOneBy({ username });
+        
+        if (existingUsername) {
+            throw new ConflictException('Username already exists');}
+            
         const hashedPassword = await bcrypt.hash(password, 10)
         const user = this.userRepo.create({
             username,
+            email,
             hashedPassword
         })
         await this.userRepo.save(user)

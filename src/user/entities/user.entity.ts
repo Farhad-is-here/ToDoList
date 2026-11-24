@@ -7,8 +7,16 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 import { Task } from '../../tasks/entities/tasks.entity';
+import { Exclude } from 'class-transformer';
 
-@Entity('users')                     // usually plural
+
+export enum UserRole{
+  USER = "USER",
+  ADMIN = "ADMIN",
+}
+
+
+@Entity('users')                     
 export class User {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
@@ -20,11 +28,20 @@ export class User {
   username!: string;
 
   @Column()
+  @Exclude()
   hashedPassword!: string;
 
   // One user has many tasks
   @OneToMany(() => Task, (task) => task.sender)
   tasks!: Task[];
+
+  @Column({
+    type: "enum",
+    enum: UserRole,
+    default: UserRole.USER
+  })
+  role: UserRole;
+  
 
   @CreateDateColumn()
   createdAt!: Date;
