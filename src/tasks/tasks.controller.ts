@@ -2,7 +2,7 @@ import {Controller,Get,Post,Body,Patch,Param,Delete,ParseUUIDPipe,UseGuards} fro
 import { TasksService } from './tasks.service';
 import { CreateTaskDto } from './dto/create-task.dto';
 import { UpdateTaskDto } from './dto/update-task.dto';
-import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { User } from '../user/entities/user.entity';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { ApiOperation } from '@nestjs/swagger';

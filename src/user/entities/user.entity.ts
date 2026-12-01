@@ -31,6 +31,13 @@ export class User {
   @Exclude()
   hashedPassword!: string;
 
+
+  @Column({
+  type: 'varchar',
+  nullable: true,
+  select: false,})
+  hashedRefreshToken!: string | null;
+
   // One user has many tasks
   @OneToMany(() => Task, (task) => task.sender)
   tasks!: Task[];
