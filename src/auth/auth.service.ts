@@ -30,20 +30,27 @@ export class AuthService {
       username: user.username,
       email: user.email,
       role: user.role,
-      createdAt: user.createdAt,
-      updatedAt: user.updatedAt,
     };
   }
+  getProfile(user: User) {
+  return this.getPublicUser(user);
+}
 
   private async generateTokens(user: User) {
-    const payload = {
+    const accessPayload = {
       sub: user.id,
       username: user.username,
+      type: 'access'
     };
+    const refreshPayload = {
+      sub: user.id,
+      username: user.username,
+      type: 'refresh'
+    }
 
     const [accessToken, refreshToken] = await Promise.all([
-      this.jwtService.signAsync(payload),
-      this.jwtService.signAsync(payload, {
+      this.jwtService.signAsync(accessPayload),
+      this.jwtService.signAsync(refreshPayload, {
         secret: this.configService.getOrThrow<string>(
           'JWT_REFRESH_SECRET',
         ),
@@ -82,7 +89,7 @@ export class AuthService {
 
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    const user = await(this.usersService.create(username, email, hashedPassword));
+    const user = await this.usersService.create(username, email, hashedPassword);
 
     return this.generateTokens(user);
   }

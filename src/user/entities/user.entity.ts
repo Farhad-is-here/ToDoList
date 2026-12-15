@@ -35,11 +35,11 @@ export class User {
   @Column({
   type: 'varchar',
   nullable: true,
-  select: false,})
+  select: false,}) // only returned in queries with .addSelect()
   hashedRefreshToken!: string | null;
 
   // One user has many tasks
-  @OneToMany(() => Task, (task) => task.sender)
+  @OneToMany(() => Task, (task) => task.user)
   tasks!: Task[];
 
   @Column({

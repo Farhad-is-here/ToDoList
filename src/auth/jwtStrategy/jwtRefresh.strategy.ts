@@ -19,7 +19,8 @@ export class JwtRefreshStrategy extends PassportStrategy(
     private readonly usersRepository: Repository<User>,
   ) {
     super({
-      jwtFromRequest: ExtractJwt.fromBodyField('refreshToken'),
+      jwtFromRequest: ExtractJwt.fromExtractors([
+        (request: Request) => request?.cookies?.refreshToken ?? null,]),
       ignoreExpiration: false,
       secretOrKey: configService.getOrThrow<string>('JWT_REFRESH_SECRET'),
       passReqToCallback: true,
@@ -28,15 +29,19 @@ export class JwtRefreshStrategy extends PassportStrategy(
 
   async validate(
     req: Request,
-    payload: { sub: string; username: string },
+    payload: { sub: string; username: string; type: string },
   ) {
-    const refreshToken = req.body.refreshToken;
+    const refreshToken = req.cookies.refreshToken;
 
     const user = await this.usersRepository
       .createQueryBuilder('user')
       .addSelect('user.hashedRefreshToken')
       .where('user.id = :id', { id: payload.sub })
       .getOne();
+
+    if (payload.type!== "refresh"){
+      throw new UnauthorizedException("invalid token type")
+    }
 
     if (!user || !user.hashedRefreshToken) {
       throw new UnauthorizedException('Invalid refresh token');

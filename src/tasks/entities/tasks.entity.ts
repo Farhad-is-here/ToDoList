@@ -44,7 +44,7 @@ export class Task {
   @ManyToOne(() => User, (user) => user.tasks, {
     onDelete: 'CASCADE',
   })
-  sender!: User;
+  user!: User;
 
   @CreateDateColumn()
   createdAt!: Date;

@@ -20,9 +20,12 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     });
   }
 
-  async validate(payload: { sub: string; username: string }) {
+  async validate(payload: { sub: string; username: string; type: string }) {
     const user = await this.usersRepository.findOneBy({ id: payload.sub });
 
+    if(payload.type!=="access"){
+      throw new UnauthorizedException("unvalid token type")
+    }
     if (!user) {
       throw new UnauthorizedException();
     }

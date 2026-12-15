@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Task } from './entities/tasks.entity';
 import { User, UserRole } from '../user/entities/user.entity';
@@ -12,7 +12,7 @@ export class TasksService {
         @InjectRepository(Task) private taskRepo: Repository<Task>
 ){}
     create(createTaskDto: CreateTaskDto, user: User){
-        const task = this.taskRepo.create(createTaskDto);
+        const task = this.taskRepo.create({...createTaskDto, user});
         return this.taskRepo.save(task)}
         
     
@@ -20,24 +20,24 @@ export class TasksService {
   // Admin sees everything
         if (user.role === UserRole.ADMIN) {
             return this.taskRepo.find({
-                relations: {sender: true} });
+                relations: {user: true} });
         }
         
         return this.taskRepo.find({
-            where: { sender: { id: user.id } },});
+            where: { user: { id: user.id } },});
         }
 
 
     async findOne(id: string, user: User){
         const task = await this.taskRepo.findOne({
             where: {id},
-            relations: {sender: true}
+            relations: {user: true}
         })
         if(!task){
             throw new NotFoundException(`Task with ID ${id} not found`)
         }
-        if (user.role !== UserRole.ADMIN && task.sender.id !== user.id) {
-    throw new NotFoundException(`Task with ID "${id}" not found`);
+        if (user.role !== UserRole.ADMIN && task.user.id !== user.id) {
+    throw new ForbiddenException('Not allowed !');
   }
         return task
     }
