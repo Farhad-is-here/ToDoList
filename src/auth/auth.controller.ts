@@ -12,12 +12,12 @@ import type { Response } from 'express';
 import { Res } from '@nestjs/common';
 
 @Controller('auth')
+@UseGuards(JwtAuthGuard)
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
   @ApiBearerAuth()
   @Get('/me')
-  @UseGuards(JwtAuthGuard)
   getMe(@CurrentUser() user: User) {
     return this.authService.getProfile(user);
   }

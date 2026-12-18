@@ -45,6 +45,9 @@ export class TasksService {
     async remove(id: string, user: User){
         const task = await this.findOne(id, user)
         await this.taskRepo.remove(task)
+        return {
+        message: 'Task deleted successfully',
+    };
 
     }
     async update(id: string, updateTask: UpdateTaskDto, user: User){
